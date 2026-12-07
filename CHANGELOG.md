@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a6](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a6) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a5...0.0.1a6)
+
+**Merged pull requests:**
+
+- fix: allow ovos-plugin-manager 3 [\#5](https://github.com/OpenVoiceOS/ovos-media-provider-local/pull/5) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a5](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a5) (2026-09-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a4...0.0.1a5)
