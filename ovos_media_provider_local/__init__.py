@@ -113,6 +113,9 @@ class LocalMediaProvider(MediaProvider):
         matched only by its raw filename never outscores a tagged, exact
         title match, and files below ``min_confidence`` are excluded.
         """
+        # the pipeline can send the name of the service alone
+        if (signals.title or "").strip().lower() == self.name and not signals.artist:
+            return []
         try:
             self.index.refresh()
         except Exception:
