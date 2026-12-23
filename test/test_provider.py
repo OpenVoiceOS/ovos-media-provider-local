@@ -4,7 +4,8 @@ import shutil
 import pytest
 from mediavocab import MediaType, Release, Signals
 
-from ovos_media_provider_local import LocalMediaProvider
+from ovos_media_provider_local import LocalMediaProvider, score_file
+from ovos_media_provider_local.indexer import IndexedFile
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None
 
@@ -127,3 +128,29 @@ def test_no_query_browses_whole_library(library):
     prov = _provider(library)
     results = prov.search(Signals())
     assert len(results) >= 1
+
+
+@pytest.mark.parametrize("query,best", [
+    ("thriller by michael jackson", "Thriller"),
+    ("michael jackson", "Thriller"),
+    ("wonderwall oasis", "Wonderwall"),
+    ("wonderwall", "Wonderwall"),
+])
+def test_the_title_and_the_artist_give_the_score(query, best):
+    """The pipeline drops a result below 0.5."""
+    files = [IndexedFile(f"/{title}.mp3", True, 0.0, title, artist) for title, artist in (
+        ("Thriller", "Michael Jackson"), ("Wonderwall", "Oasis"), ("Snowman", "Sia"))]
+    scores = {f.title: score_file(f, Signals(title=query)) for f in files}
+    assert scores.pop(best) >= 0.8
+    assert max(scores.values()) < 0.5
+
+
+def test_the_name_of_the_provider_alone_finds_nothing(library):
+    assert _provider(library).search(Signals(title="local")) == []
+
+
+def test_a_title_can_contain_the_name_of_the_provider():
+    files = [IndexedFile(f"/{t}.mp3", True, 0.0, t, a) for t, a in (("Hero", "Sia"), ("Local Hero", "Oasis"))]
+    for title, best in (("local hero", "Local Hero"), ("hero", "Hero")):
+        scores = {f.title: score_file(f, Signals(title=title)) for f in files}
+        assert max(scores, key=scores.get) == best

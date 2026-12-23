@@ -60,7 +60,7 @@ synchronously at the start of `search()`.
 Tags are read with [`tinytag`](https://github.com/tinytag/tinytag) where the
 format supports it (title/artist/album/genre/duration). A file with no
 readable tags falls back to a title derived from its filename. `search()`
-scores each candidate with `fuzzy_match` against the query title, with a
+compares the query with the title, with the artist and with both together, with a
 bonus when the requested artist is tagged on the file; a bare browse request
 (no title, no artist) returns the whole library at a flat low confidence
 instead of favouring one arbitrary file.

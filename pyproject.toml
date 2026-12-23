@@ -21,7 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
-    "mediavocab>=1.0.0",
+    "mediavocab>=1.1.0",
     "tinytag>=2.0.0",
     "ovos-plugin-manager>=2.8.0a1",
 ]
