@@ -18,7 +18,7 @@ thread, no persisted cache.
 from typing import ClassVar, List, Optional, Set
 
 from ovos_utils.log import LOG
-from ovos_utils.parse import fuzzy_match
+from ovos_utils.parse import MatchStrategy, fuzzy_match
 
 from mediavocab import MediaType, Release, Signals, Work
 
@@ -32,10 +32,24 @@ def _file_media_type(indexed: IndexedFile) -> MediaType:
     return MediaType.MUSIC if indexed.is_audio else MediaType.MOVIE
 
 
+def confidence(query: str, title: str, artist: str = "") -> float:
+    """How well ``query`` matches a title, an artist, or both together, 0.0-1.0.
+
+    An artist alone gets 0.9 at most: many songs have the name of something else.
+    """
+    query, title, artist = query.lower(), (title or "").lower(), (artist or "").lower()
+    score = fuzzy_match(title, query)
+    if artist:
+        score = max(score, 0.9 * fuzzy_match(artist, query),
+                    fuzzy_match(f"{title} {artist}", query,
+                                strategy=MatchStrategy.TOKEN_SORT_RATIO))
+    return score
+
+
 def score_file(indexed: IndexedFile, signals: Signals) -> float:
     """Score an indexed file against the parsed request, in ``0.0``-``1.0``.
 
-    Title similarity (``fuzzy_match``) against the tagged/derived title is
+    :func:`confidence` against the tagged/derived title and the tagged artist is
     the base. A query naming an artist that matches the file's tagged artist
     adds a small bonus. A bare browse request (no title, no artist) scores
     every file the same low-confidence match so the caller can still list
@@ -46,8 +60,7 @@ def score_file(indexed: IndexedFile, signals: Signals) -> float:
     if not query and not want_artist:
         return 0.5
 
-    title = (indexed.title or "").lower()
-    score = fuzzy_match(title, query) if query else 0.0
+    score = confidence(query, indexed.title, indexed.artist) if query else 0.0
 
     artist = (indexed.artist or "").lower()
     if want_artist and artist and want_artist in artist:
