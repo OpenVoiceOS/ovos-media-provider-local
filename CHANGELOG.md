@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a7](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a7) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a6...0.0.1a7)
+
+**Merged pull requests:**
+
+- fix: score a local file by its artist too [\#6](https://github.com/OpenVoiceOS/ovos-media-provider-local/pull/6) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a6](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a6) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a5...0.0.1a6)
