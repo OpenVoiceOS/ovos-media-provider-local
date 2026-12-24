@@ -1,92 +1,80 @@
 # ovos-media-provider-local
+<!-- agent-hint
+covers: what the plugin does, install, configuration keys and defaults
+source: ovos_media_provider_local/__init__.py, ovos_media_provider_local/indexer.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-OVOS **MediaProvider** plugin for a local file-system media library.
-
-Given a parsed media request, it searches one or more configured directories
-on disk and returns ranked, playable `mediavocab.Release` objects with
-`file://` uris. Instead of a fixed set of `MediaType` subfolders and a bus
-listener, this provider is loaded in-process by the OCP pipeline and its
-`search()` is called directly. It supersedes the catalog/search half of the
-legacy OCP skill
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) media provider plugin finds your audio and video
+files for the OCP pipeline. It searches directories on the machine and returns the files that match
+the request. The player (`ovos-audio` or `ovos-media`) plays them. The plugin replaces the skill
 [`ovos-skill-local-media`](https://github.com/OpenVoiceOS/ovos-skill-local-media).
-
-## Routing
-
-| Axis | Value |
-|---|---|
-| `media` | `MUSIC`, `MOVIE` |
-| `playback_type` | `AUDIO`, `VIDEO` |
-| `genre_filter` | *(none)* |
 
 ## Install
 
 ```bash
-pip install ovos-media-provider-local
+uv pip install --prerelease=allow ovos-media-provider-local "ovos-ocp-pipeline-plugin>=1.3.0a1"
 ```
 
-## Configure
+Run this command in the environment that runs OpenVoiceOS, then restart OpenVoiceOS. The command
+allows prereleases because each release of this plugin is a prerelease. The OCP pipeline loads media
+providers from release 1.3.0a1, and no stable release of the pipeline loads them.
 
-Per-provider settings live under `media_providers` in `mycroft.conf`, keyed
-by the provider's entry-point name:
+Then ask OpenVoiceOS to play a title or an artist from your files, for example "play wonderwall".
+
+## Configuration
+
+The plugin needs no configuration. By default it searches your music and videos directories. To set
+other values, add the `local` block to `mycroft.conf`:
 
 ```json
 {
-  "media_providers": {
-    "local": {
-      "paths": ["~/Music", "~/Videos", "/mnt/media"],
-      "max_results": 10,
-      "min_confidence": 0.3
+  "intents": {
+    "ovos-ocp-pipeline-plugin": {
+      "media_providers": {
+        "local": {
+          "paths": ["~/Music", "~/Videos", "/mnt/media"],
+          "max_results": 10,
+          "min_confidence": 0.3
+        }
+      }
     }
   }
 }
 ```
 
-| Key | Default | Description |
+| Key | Default | Effect |
 |---|---|---|
-| `paths` | `$XDG_MUSIC_DIR`/`~/Music`, `$XDG_VIDEOS_DIR`/`~/Videos` | Directories scanned recursively for media files. |
-| `max_results` | `10` | Maximum number of matching files returned per search. |
-| `min_confidence` | `0.3` | Files scoring below this are dropped from the results. |
+| `paths` | the music and videos directories | The directories to search, with all the directories below them. |
+| `max_results` | `10` | The largest number of files that one search returns. |
+| `min_confidence` | `0.3` | The lowest score, from 0.0 to 1.0, that a returned file can have. |
+| `enabled` | `true` | With `false`, the pipeline does not load the plugin. |
 
-Set `"enabled": false` to disable without uninstalling.
+The default music directory is the value of the environment variable `XDG_MUSIC_DIR`, or `~/Music`.
+The default videos directory is the value of `XDG_VIDEOS_DIR`, or `~/Videos`.
 
-## How it works
+Give `paths` as a JSON list, also for one directory. The plugin does not check the type. It reads a
+single string one character at a time, and then `/` can become a searched directory.
 
-Every audio/video file under a configured path is indexed once and re-used
-across searches; the index is rebuilt on the next `search()` call only for
-files whose `mtime` changed or that are new, and entries for files that
-disappeared are dropped. There is no background thread — the refresh runs
-synchronously at the start of `search()`.
+The pipeline can also read a top-level `media_providers` block. It does so only when the
+`ovos-ocp-pipeline-plugin` block has no `media_providers` key.
 
-Tags are read with [`tinytag`](https://github.com/tinytag/tinytag) where the
-format supports it (title/artist/album/genre/duration). A file with no
-readable tags falls back to a title derived from its filename. `search()`
-compares the query with the title, with the artist and with both together, with a
-bonus when the requested artist is tagged on the file; a bare browse request
-(no title, no artist) returns the whole library at a flat low confidence
-instead of favouring one arbitrary file.
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [The library](docs/library.md) | Which files the plugin indexes, how it reads tags, and when it scans |
+| [Search and results](docs/search.md) | Which requests reach the plugin, how it scores files, and use from Python |
+| [Music and radio, OVOS technical manual](https://openvoiceos.github.io/beta-technical-manual/skill-examples-media/) | Local media next to the other media providers |
 
 ## Related projects
 
-- [ovos-skill-local-media](https://github.com/OpenVoiceOS/ovos-skill-local-media): the legacy OCP search skill this provider supersedes
-- [mediavocab](https://github.com/TigreGotico/mediavocab): the `Release`/`Signals`/`Work` types this provider returns and consumes
-- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): defines the `MediaProvider` template and `opm.media.provider` plugin type
-
-## Docs
-
-- [docs/index.md](docs/index.md): overview and how it fits the ovos-media stack
-
-## Tests
-
-```bash
-pip install -e .[test]
-pytest test/
-```
-
-Tests use real fixture files generated under `tmp_path` (a tag-less WAV built
-with the stdlib `wave` module, plus a tiny tagged MP3 synthesized with
-`ffmpeg` where available). Tests that need the tagged MP3 are skipped, not
-failed, when `ffmpeg` is not on `PATH`.
+- [mediavocab](https://github.com/TigreGotico/mediavocab): the `Signals`, `Work` and `Release` types
+- [ovos-plugin-manager](https://github.com/OpenVoiceOS/ovos-plugin-manager): the `MediaProvider` base class and the `opm.media.provider` plugin type
+- [ovos-ocp-pipeline-plugin](https://github.com/OpenVoiceOS/ovos-ocp-pipeline-plugin): the pipeline that loads the plugin
 
 ## License
 
-Apache-2.0
+Apache-2.0. See [LICENSE](LICENSE).
