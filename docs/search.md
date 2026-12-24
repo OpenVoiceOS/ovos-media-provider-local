@@ -20,7 +20,8 @@ The pipeline puts the words of the request in `signals.title`. When the words na
 type, as in "play music", the title is empty. The pipeline does not set `signals.artist`.
 
 The plugin returns nothing when the title is only `local` and there is no artist. The pipeline does
-not call the plugin when the session has `local` in `blacklisted_skills`.
+not call the plugin when the session has `local` in `blacklisted_skills`, or when the request names
+an installed OCP skill.
 
 ## Filters
 
@@ -39,8 +40,9 @@ Each file gets a score from 0.0 to 1.0:
 | An artist that is part of the artist tag | `0.2` more, at most `1.0`. A request with no title gets at least `0.5`. |
 | No title and no artist | `0.5` for each file. |
 
-The comparisons come from `mediavocab`. For example, they ignore the case of the letters,
-punctuation and text in brackets. The score does not use the `lang` argument.
+The comparisons of the first row come from `mediavocab`. For example, they ignore the case of the
+letters, punctuation and text in brackets. The artist test of the second row ignores only the case
+of the letters. The score does not use the `lang` argument.
 
 The plugin drops each file with a score below `min_confidence`. It sorts the others from high to
 low, and files with equal scores keep the scan order. It returns at most `max_results` files.

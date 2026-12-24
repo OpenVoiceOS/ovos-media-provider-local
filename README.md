@@ -9,18 +9,21 @@ see: docs/index.md
 
 This [OpenVoiceOS](https://github.com/OpenVoiceOS) media provider plugin finds your audio and video
 files for the OCP pipeline. It searches directories on the machine and returns the files that match
-the request. The player (`ovos-audio` or `ovos-media`) plays them. The plugin replaces the skill
+the request. The player (`ovos-audio` or `ovos-media`) plays them. Video files need a player with
+the OCP API: `ovos-media`, or `ovos-audio` with the `ovos_plugin_common_play` package. Without that
+API, the pipeline drops the video results. The plugin replaces the skill
 [`ovos-skill-local-media`](https://github.com/OpenVoiceOS/ovos-skill-local-media).
 
 ## Install
 
 ```bash
-uv pip install --prerelease=allow ovos-media-provider-local "ovos-ocp-pipeline-plugin>=1.3.0a1"
+uv pip install --prerelease=allow ovos-media-provider-local "ovos-ocp-pipeline-plugin>=1.5.0a1"
 ```
 
 Run this command in the environment that runs OpenVoiceOS, then restart OpenVoiceOS. The command
-allows prereleases because each release of this plugin is a prerelease. The OCP pipeline loads media
-providers from release 1.3.0a1, and no stable release of the pipeline loads them.
+allows prereleases because each release of this plugin is a prerelease. This documentation is for
+release 1.5.0a1 or later of the OCP pipeline. No stable release of the pipeline loads media
+providers.
 
 Then ask OpenVoiceOS to play a title or an artist from your files, for example "play wonderwall".
 

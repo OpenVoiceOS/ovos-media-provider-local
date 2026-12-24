@@ -27,10 +27,11 @@ uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 
 Without `ffmpeg`, pytest skips the tests that need a tagged MP3.
 
-Run the lint check that `.github/workflows/lint.yml` runs, and the documentation check:
+Run the ruff release that `lint.yml` of `OpenVoiceOS/gh-automations` pins in `RUFF`, and the
+documentation check:
 
 ```bash
-uvx ruff check .
+uvx ruff@0.15.22 check .
 python3 docs/check_examples.py
 ```
 
@@ -46,5 +47,7 @@ python3 docs/check_examples.py
   contains the word still matches.
 - `test_the_title_and_the_artist_give_the_score` expects 0.8 or more for the correct file and less
   than 0.5 for each other file, for its sample requests.
-- When you change a config key, a default, an extension or a score constant, change the table in the
-  docs too. `docs/check_examples.py` compares them.
+- When you change a config key, a default, an extension or a score constant, change the docs too.
+- `docs/check_examples.py` compares the config keys, the defaults of `max_results` and
+  `min_confidence`, the default directories, the extensions with their media types, the score
+  constants and the `search()` arguments. Compare the other items by hand.

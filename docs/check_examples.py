@@ -76,9 +76,12 @@ served = next(node for node in ast.walk(provider)
               if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "SERVED_MEDIA")
 check("served media types", sorted(row[1].strip("`") for row in rows.values()),
       sorted(element.attr for element in served.value.elts))
+functions = {node.name: node for node in provider.body if isinstance(node, ast.FunctionDef)}
+media_type = functions["_file_media_type"].body[-1].value
+check("media type of the audio and video rows", [rows[kind][1].strip("`") for kind in ("audio", "video")],
+      [media_type.body.attr, media_type.orelse.attr])
 
 # score constants
-functions = {node.name: node for node in provider.body if isinstance(node, ast.FunctionDef)}
 
 
 def numbers(node):
@@ -94,6 +97,15 @@ rows = table_rows(search, "| Request | Score |")
 check("artist weight", [float(v) for v in re.findall(r"times `([\d.]+)`", rows[0][1])], weights)
 check("artist bonus", [float(re.search(r"`([\d.]+)` more", rows[1][1]).group(1))], bonus)
 check("score without title and artist", [float(re.search(r"`([\d.]+)`", rows[2][1]).group(1))], browse)
+limits = {n.func.id: [a.value for a in n.args if isinstance(a, ast.Constant)]
+          for n in ast.walk(functions["score_file"])
+          if isinstance(n, ast.Call) and ast.unparse(n.func) in ("min", "max")}
+check("highest score with an artist match",
+      [float(re.search(r"at most `([\d.]+)`", rows[1][1]).group(1))], limits["min"])
+check("lowest score of an artist match without a title",
+      [float(re.search(r"at least `([\d.]+)`", rows[1][1]).group(1))], limits["max"])
+check("min_confidence that hides a request without title and artist",
+      [float(re.search(r"`min_confidence`\s+is\s+above\s+`([\d.]+)`", search).group(1))], browse)
 
 # the Python example and the signature
 for block in re.findall(r"```python\n(.*?)```", search, re.S):
