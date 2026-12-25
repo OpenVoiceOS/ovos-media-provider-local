@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a8](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a8) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a7...0.0.1a8)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#7](https://github.com/OpenVoiceOS/ovos-media-provider-local/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a7](https://github.com/OpenVoiceOS/ovos-media-provider-local/tree/0.0.1a7) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-local/compare/0.0.1a6...0.0.1a7)
