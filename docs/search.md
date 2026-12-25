@@ -16,12 +16,16 @@ declares two media types, `MUSIC` and `MOVIE`. The pipeline asks it for requests
 for requests with no type. The pipeline maps some of its own types to these two. For example, a
 documentary request is a `MOVIE` request.
 
-The pipeline puts the words of the request in `signals.title`. When the words name only a media
-type, as in "play music", the title is empty. The pipeline does not set `signals.artist`.
+The pipeline puts the words of the request, without the play verb, in `signals.title`. For "play
+wonderwall", the title is `wonderwall`. When the words name only a media type, as in "play music",
+the title is empty. The pipeline does not set `signals.artist`.
 
 The plugin returns nothing when the title is only `local` and there is no artist. The pipeline does
 not call the plugin when the session has `local` in `blacklisted_skills`, or when the request names
 an installed OCP skill.
+
+A request can name only a media type that no provider serves, as in "play a podcast". From release
+1.6.0a1, the pipeline does not call the plugin for such a request.
 
 ## Filters
 
